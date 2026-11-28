@@ -16,6 +16,7 @@ public:
 		, mTexture{ nullptr }
 	{
 		bInitialized = false;
+		mSenderName[0] = 0;
 		//g_Width = 320;			// set global width and height to something
 		//g_Height = 240;			// they need to be reset when the receiver connects to a sender
 		mTexture = gl::Texture2d::create(mSize.x, mSize.y, gl::Texture::Format().loadTopDown());
@@ -69,7 +70,14 @@ public:
 	}
 
 	glm::ivec2				getSize() const { return mSize; }
-	std::string				getSenderName() const { return mSenderName; }
+	// Connect to this sender only (empty = Spout's active sender). Videodromm 2026-11-28.
+	void					setReceiverName(const std::string& aName) {
+		mSpoutReceiver.SetReceiverName(aName.empty() ? nullptr : aName.c_str());
+	}
+	std::string				getSenderName() {
+		const char* name = mSpoutReceiver.IsConnected() ? mSpoutReceiver.GetSenderName() : nullptr;
+		return name ? std::string(name) : std::string(mSenderName);
+	}
 	SpoutReceiver&			getSpoutReceiver() { return mSpoutReceiver; }
 	const SpoutReceiver&	getSpoutReceiver() const { return mSpoutReceiver; }
 	bool					isMemoryShareMode() const { return mMemorySharedMode; }
